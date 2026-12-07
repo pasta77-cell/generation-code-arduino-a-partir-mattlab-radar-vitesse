@@ -1,0 +1,119 @@
+========================================================================
+  RADAR VITESSE - ARDUINO UNO R3 WIRING GUIDE (BRANCHEMENT COMPLET)
+========================================================================
+
+Project folder : /home/dev77/Documents/MATLAB/RadarVitesse/
+Simulink model : radar_vitesse_arduino.slx
+Board          : Arduino Uno R3 (USB port: /dev/ttyACM0, 9600 baud)
+Sensor spacing : D = 0.50 m (50 cm)
+Speed limit    : 2.0 km/h
+  - Normal speed (<= 2.0 km/h) : GREEN LED ON (3 s), RED LED OFF, BUZZER OFF
+  - Overspeed    (>  2.0 km/h) : RED LED ON (3 s) + BUZZER ON (3 s), GREEN LED OFF
+
+------------------------------------------------------------------------
+1. BILL OF MATERIALS (COMPONENTS NEEDED)
+------------------------------------------------------------------------
+  - 1x Arduino Uno R3 + USB-B cable to laptop
+  - 2x Ultrasonic sensors HC-SR04 (Capteur 1 = Entry, Capteur 2 = Exit)
+  - 1x Green LED (5 mm)
+  - 1x Red LED (5 mm)
+  - 2x 220 Ohm resistors (or 330 Ohm) for the two LEDs
+  - 1x Active 5V Buzzer (normal buzzer, beeps when given 5V - no PWM)
+  - 1x Breadboard + male-to-male / male-to-female jumper wires
+
+------------------------------------------------------------------------
+2. EXACT PINOUT TABLE (ARDUINO UNO R3)
+------------------------------------------------------------------------
+  Component                Pin on Component      Arduino Uno Pin
+  -----------------------  --------------------  -----------------------
+  HC-SR04 #1 (Entry)       VCC                   5V (via breadboard + rail)
+                           GND                   GND (via breadboard - rail)
+                           TRIG                  D2
+                           ECHO                  D3
+
+  HC-SR04 #2 (Exit, 50cm)  VCC                   5V (via breadboard + rail)
+                           GND                   GND (via breadboard - rail)
+                           TRIG                  D4
+                           ECHO                  D5
+
+  Green LED (Normal)       Anode (+ long leg)    D8  (through 220 Ohm resistor)
+                           Cathode (- flat/short) GND
+
+  Red LED (Overspeed)      Anode (+ long leg)    D9  (through 220 Ohm resistor)
+                           Cathode (- flat/short) GND
+
+  Active Buzzer            Positive (+)          D10
+                           Negative (-)          GND
+
+  Built-in Uno LED ("L")   (already on board)    D13 (mirrors Red LED / overspeed)
+
+  *** IMPORTANT: LEAVE PINS D0 (RX) AND D1 (TX) UNCONNECTED! ***
+  Pins D0 and D1 are used by the USB Serial connection (/dev/ttyACM0)
+  to send the speed database back to MATLAB on your laptop.
+
+------------------------------------------------------------------------
+3. ASCII WIRING DIAGRAM
+------------------------------------------------------------------------
+
+                     +---------------------------+
+                     |       ARDUINO UNO R3      |
+    USB to Laptop ===| [USB]                     |
+   (/dev/ttyACM0)    |                        D0 |-- (DO NOT CONNECT - USB RX)
+                     |                        D1 |-- (DO NOT CONNECT - USB TX)
+                     |                        D2 |-----> HC-SR04 #1 TRIG
+                     |                        D3 |<----- HC-SR04 #1 ECHO
+                     |                        D4 |-----> HC-SR04 #2 TRIG
+                     |                        D5 |<----- HC-SR04 #2 ECHO
+                     |                        D8 |---[220 Ohm]---(+) GREEN LED (-)--- GND
+                     |                        D9 |---[220 Ohm]---(+) RED LED   (-)--- GND
+                     |                       D10 |---------------(+) BUZZER    (-)--- GND
+                     |                       D13 |--- (Built-in orange LED "L")
+                     |                           |
+                     |    5V                GND  |
+                     +----+------------------+---+
+                          |                  |
+                          v                  v
+              Breadboard (+ 5V rail)    Breadboard (- GND rail)
+                |         |               |      |      |      |      |
+                v         v               v      v      v      v      v
+             HC-SR04#1 HC-SR04#2      HC-SR04#1 #2   GREEN   RED   BUZZER
+               (VCC)     (VCC)          (GND)  (GND)  (-)    (-)    (-)
+
+------------------------------------------------------------------------
+4. PHYSICAL SENSOR PLACEMENT (50 cm TRACK)
+------------------------------------------------------------------------
+  Toy car travels LEFT ---> RIGHT:
+
+       [HC-SR04 #1] <---------- 50 cm (0.50 m) ----------> [HC-SR04 #2]
+        (D2 / D3)                                           (D4 / D5)
+           |                                                   |
+           |  Detection zone: 2 cm to 20 cm in front           |
+           v                                                   v
+      ================================================================
+      --->  [ Toy Car ]  --->    Direction of travel    --->
+      ================================================================
+
+  Tips for reliable detection:
+  - Mount both sensors at the height of the toy car body (~2 to 5 cm above track).
+  - Keep the track surface flat and clear of walls within 20 cm in front of the
+    sensors, so the sensors only detect the car when it passes by (< 20 cm).
+  - Measure center-to-center distance between HC-SR04 #1 and HC-SR04 #2 as
+    accurately as possible to 50.0 cm (0.50 m).
+  - Remember: at 0.50 m spacing, crossing in LESS than 0.90 seconds is > 2.0 km/h
+    (RED LED + BUZZER), and crossing in MORE than 0.90 seconds is <= 2.0 km/h
+    (GREEN LED).
+
+------------------------------------------------------------------------
+5. HOW TO USE AFTER WIRING
+------------------------------------------------------------------------
+  1. Make sure radar_vitesse_arduino.slx was flashed with MODE_TEST = false
+     (Hardware -> Build, Deploy & Start).
+  2. Plug the Arduino Uno USB cable into your laptop.
+  3. Open MATLAB, navigate to /home/dev77/Documents/MATLAB/RadarVitesse
+     (or run: cd('/home/dev77/Documents/MATLAB/RadarVitesse')).
+  4. Run:  radar_logger
+  5. Pass the toy car in front of HC-SR04 #1 then HC-SR04 #2.
+  6. Watch live detections in MATLAB Command Window, inspect `radar_db` in
+     the Workspace, and find `radar_database.csv` & `radar_database.mat`
+     in MATLAB's left panel (Current Folder).
+  7. Press Ctrl+C in MATLAB Command Window to stop logging cleanly.
