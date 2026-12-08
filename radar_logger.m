@@ -7,7 +7,7 @@ function radar_logger(port, baudRate, limitKmh, maxRecords)
 %   radar_logger                        % Auto-detects Arduino port (Windows COMx or Linux /dev/ttyACMx)
 %   radar_logger("COM4")                % Specify Windows COM port manually
 %   radar_logger("/dev/ttyACM0", 9600)  % Custom port / baud
-%   radar_logger("", 9600, 2.0, 5)      % Auto-detect port, stop after 5 detections
+%   radar_logger("", 9600, 3.0, 5)      % Auto-detect port, stop after 5 detections
 %
 % Press Ctrl+C in the MATLAB Command Window to stop logging cleanly.
 
@@ -21,7 +21,7 @@ if nargin < 2 || isempty(baudRate)
     baudRate = 9600;
 end
 if nargin < 3 || isempty(limitKmh)
-    limitKmh = 2.0;
+    limitKmh = 3.0;
 end
 if nargin < 4 || isempty(maxRecords)
     maxRecords = inf;

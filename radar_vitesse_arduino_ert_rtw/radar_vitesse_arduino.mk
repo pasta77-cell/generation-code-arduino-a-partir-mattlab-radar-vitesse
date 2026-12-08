@@ -2,7 +2,7 @@
 ## Makefile generated for component 'radar_vitesse_arduino'. 
 ## 
 ## Makefile     : radar_vitesse_arduino.mk
-## Generated on : Mon Dec 07 20:26:46 2026
+## Generated on : Tue Dec 08 19:54:18 2026
 ## Final product: $(RELATIVE_PATH_TO_ANCHOR)/radar_vitesse_arduino.elf
 ## Product type : executable
 ## 
@@ -65,7 +65,7 @@ DOWNLOAD_ARGS    =  >tmp.trash 2>&1 -P$(ARDUINO_PORT) -V -q -q -q -q -F -C$(ARDU
 
 TOOLCHAIN_SRCS = 
 TOOLCHAIN_INCS = 
-TOOLCHAIN_LIBS = -lm -lcore
+TOOLCHAIN_LIBS = -lm -lcomm -lcore
 
 FORMAT_FOR_ECHO_SH               = ""'$1'
 FORMAT_FOR_ECHO                  = $(FORMAT_FOR_ECHO_SH)
@@ -224,7 +224,7 @@ BUILD_TYPE = "Top-Level Standalone Executable"
 ## INCLUDE PATHS
 ###########################################################################
 
-INCLUDES_BUILDINFO = -I$(START_DIR) -I/home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/include -I$(START_DIR)/radar_vitesse_arduino_ert_rtw -I$(MATLAB_ROOT)/extern/include -I$(MATLAB_ROOT)/simulink/include -I$(MATLAB_ROOT)/rtw/c/src -I$(MATLAB_ROOT)/rtw/c/src/ext_mode/common -I$(MATLAB_ROOT)/rtw/c/ert -I$(ARDUINO_AVR_ROOT)/hardware/avr/$(AVR_LIB_VERSION)/cores/arduino -I$(ARDUINO_AVR_ROOT)/hardware/avr/$(AVR_LIB_VERSION)/variants/standard -I/home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinotarget/include -I/home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinotarget/scheduler/include -I$(ARDUINO_AVR_ROOT)/tools/avr-gcc/$(AVR_GCC_LIB_VERSION)/avr/include
+INCLUDES_BUILDINFO = -I$(START_DIR) -I/home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/include -I$(MATLAB_ROOT)/toolbox/target/shared/svd/common/include -I$(START_DIR)/radar_vitesse_arduino_ert_rtw -I$(MATLAB_ROOT)/extern/include -I$(MATLAB_ROOT)/simulink/include -I$(MATLAB_ROOT)/rtw/c/src -I$(MATLAB_ROOT)/rtw/c/src/ext_mode/common -I$(MATLAB_ROOT)/rtw/c/ert -I$(ARDUINO_AVR_ROOT)/hardware/avr/$(AVR_LIB_VERSION)/cores/arduino -I$(ARDUINO_AVR_ROOT)/hardware/avr/$(AVR_LIB_VERSION)/variants/standard -I/home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinotarget/include -I/home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinotarget/scheduler/include -I$(ARDUINO_AVR_ROOT)/tools/avr-gcc/$(AVR_GCC_LIB_VERSION)/avr/include -I/home/dev77/Documents/MATLAB/SupportPackages/R2026b/3P.instrset/arduinoide.instrset/aCLI/data/packages/arduino/hardware/avr/1.8.3/libraries/Wire/src -I/home/dev77/Documents/MATLAB/SupportPackages/R2026b/3P.instrset/arduinoide.instrset/aCLI/data/packages/arduino/hardware/avr/1.8.3/libraries/Wire/src/utility -I/home/dev77/Documents/MATLAB/SupportPackages/R2026b/3P.instrset/arduinoide.instrset/aCLI/data/packages/arduino/hardware/avr/1.8.3/libraries/SPI/src -I/home/dev77/Documents/MATLAB/SupportPackages/R2026b/3P.instrset/arduinoide.instrset/aCLI/user/libraries/Servo/src -I/home/dev77/Documents/MATLAB/SupportPackages/R2026b/3P.instrset/arduinoide.instrset/aCLI/user/libraries/Servo/src/avr
 
 INCLUDES = $(INCLUDES_BUILDINFO)
 
@@ -245,7 +245,7 @@ DEFINES = $(DEFINES_) $(DEFINES_BUILD_ARGS) $(DEFINES_CUSTOM) $(DEFINES_OPTS) $(
 ## SOURCE FILES
 ###########################################################################
 
-SRCS = /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/MW_arduino_digitalio.cpp /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/MW_Ultrasonic.cpp /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/MW_SerialRead.cpp /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/MW_SerialWrite.cpp $(START_DIR)/radar_vitesse_arduino_ert_rtw/radar_vitesse_arduino.c $(START_DIR)/radar_vitesse_arduino_ert_rtw/radar_vitesse_arduino_data.c $(START_DIR)/radar_vitesse_arduino_ert_rtw/rtGetInf.c $(START_DIR)/radar_vitesse_arduino_ert_rtw/rtGetNaN.c $(START_DIR)/radar_vitesse_arduino_ert_rtw/rt_nonfinite.c /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinotarget/src/MW_ArduinoHWInit.cpp /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/io_wrappers.cpp /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinotarget/scheduler/src/arduinoAVRScheduler.cpp
+SRCS = /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/MW_arduino_digitalio.cpp /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/MW_Ultrasonic.cpp /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/MW_arduinoI2C.cpp $(START_DIR)/MW_I2C_LCD.cpp /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/MW_SerialRead.cpp /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/MW_SerialWrite.cpp $(START_DIR)/radar_vitesse_arduino_ert_rtw/radar_vitesse_arduino.c $(START_DIR)/radar_vitesse_arduino_ert_rtw/radar_vitesse_arduino_data.c $(START_DIR)/radar_vitesse_arduino_ert_rtw/rtGetInf.c $(START_DIR)/radar_vitesse_arduino_ert_rtw/rtGetNaN.c $(START_DIR)/radar_vitesse_arduino_ert_rtw/rt_nonfinite.c /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinotarget/src/MW_ArduinoHWInit.cpp /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/io_wrappers.cpp /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinotarget/scheduler/src/arduinoAVRScheduler.cpp
 
 MAIN_SRC = $(START_DIR)/radar_vitesse_arduino_ert_rtw/ert_main.c
 
@@ -255,7 +255,7 @@ ALL_SRCS = $(SRCS) $(MAIN_SRC)
 ## OBJECTS
 ###########################################################################
 
-OBJS = MW_arduino_digitalio.o MW_Ultrasonic.o MW_SerialRead.o MW_SerialWrite.o radar_vitesse_arduino.o radar_vitesse_arduino_data.o rtGetInf.o rtGetNaN.o rt_nonfinite.o MW_ArduinoHWInit.o io_wrappers.o arduinoAVRScheduler.o
+OBJS = MW_arduino_digitalio.o MW_Ultrasonic.o MW_arduinoI2C.o MW_I2C_LCD.o MW_SerialRead.o MW_SerialWrite.o radar_vitesse_arduino.o radar_vitesse_arduino_data.o rtGetInf.o rtGetNaN.o rt_nonfinite.o MW_ArduinoHWInit.o io_wrappers.o arduinoAVRScheduler.o
 
 MAIN_OBJ = ert_main.o
 
@@ -271,7 +271,7 @@ PREBUILT_OBJS =
 ## LIBRARIES
 ###########################################################################
 
-LIBS = $(SSLIB_PATH)/MW_RebuildSrc_Core.o
+LIBS = $(SSLIB_PATH)/MW_RebuildSrc_Comm.o $(SSLIB_PATH)/MW_RebuildSrc_Core.o
 
 ###########################################################################
 ## SYSTEM LIBRARIES
@@ -552,6 +552,14 @@ MW_arduino_digitalio.o : /home/dev77/Documents/MATLAB/SupportPackages/R2026b/too
 
 
 MW_Ultrasonic.o : /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/MW_Ultrasonic.cpp
+	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+
+
+MW_arduinoI2C.o : /home/dev77/Documents/MATLAB/SupportPackages/R2026b/toolbox/target/supportpackages/arduinobase/src/MW_arduinoI2C.cpp
+	$(CPP) $(CPPFLAGS) -o "$@" "$<"
+
+
+MW_I2C_LCD.o : $(START_DIR)/MW_I2C_LCD.cpp
 	$(CPP) $(CPPFLAGS) -o "$@" "$<"
 
 

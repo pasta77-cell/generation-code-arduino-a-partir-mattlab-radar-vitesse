@@ -9,11 +9,12 @@ function mdlName = build_radar_arduino_model(modeTest, serialPort)
 %
 % Pinout (Arduino Uno R3, 9600 baud):
 %   HC-SR04 #1 (Entry) : TRIG D2, ECHO D3
-%   HC-SR04 #2 (Exit)  : TRIG D4, ECHO D5 (50 cm spacing)
-%   Green LED (Normal) : D8  (<= 2.0 km/h)
-%   Red LED (Overspeed): D9  (>  2.0 km/h)
-%   Active Buzzer      : D10 (>  2.0 km/h, digital 5V, no PWM)
+%   HC-SR04 #2 (Exit)  : TRIG D4, ECHO D5 (30 cm spacing)
+%   Green LED (Normal) : D8  (<= 3.0 km/h)
+%   Red LED (Overspeed): D9  (>  3.0 km/h)
+%   Active Buzzer      : D10 (>  3.0 km/h, digital 5V, no PWM)
 %   Onboard Uno LED    : D13 (mirrors Red LED / overspeed)
+%   I2C 16x2 LCD       : VCC 5V, GND GND, SDA A4, SCL A5 (auto 0x27 / 0x3F)
 %   USB Serial Port 0  : D0/D1 (do not wire) -> sends 4-byte packet to MATLAB
 %
 % Requires: Simulink Support Package for Arduino Hardware.
@@ -152,28 +153,30 @@ end
 emChart.Script = scriptText;
 
 % ---------- Add Output Blocks ----------
-% Terminate vmes (speed is sent inside `packet` over Serial)
-termBlk = mdlName + "/TermVmes";
-add_block("simulink/Sinks/Terminator", termBlk, "Position", [565, 73, 585, 93]);
+% I2C 16x2 LCD Display (SDA=A4, SCL=A5, auto-detects 0x27 / 0x3F)
+lcdBlk = mdlName + "/LCD_I2C_16x2";
+add_block("simulink/User-Defined Functions/MATLAB System", lcdBlk, ...
+    "Position", [565, 25, 710, 95], ...
+    "System", "I2C_LCD_Display");
 
-% Green LED (Normal <= 2.0 km/h) -> D8
+% Green LED (Normal <= 3.0 km/h) -> D8
 gLed = mdlName + "/LED_Verte_D8";
-add_block(blkDigitalOut, gLed, "Position", [565, 110, 695, 150]);
+add_block(blkDigitalOut, gLed, "Position", [565, 115, 695, 155]);
 configureDigitalOutBlock(gLed, "8");
 
-% Red LED (Overspeed > 2.0 km/h) -> D9
+% Red LED (Overspeed > 3.0 km/h) -> D9
 rLed = mdlName + "/LED_Rouge_D9";
-add_block(blkDigitalOut, rLed, "Position", [565, 170, 695, 210]);
+add_block(blkDigitalOut, rLed, "Position", [565, 175, 695, 215]);
 configureDigitalOutBlock(rLed, "9");
 
 % Built-in Arduino Uno LED (mirrors Red LED / overspeed for sensorless test) -> D13
 unoLed = mdlName + "/LED_Uno_D13";
-add_block(blkDigitalOut, unoLed, "Position", [565, 230, 695, 270]);
+add_block(blkDigitalOut, unoLed, "Position", [565, 235, 695, 275]);
 configureDigitalOutBlock(unoLed, "13");
 
-% Active Buzzer (Overspeed > 2.0 km/h, normal digital 5V, no PWM) -> D10
+% Active Buzzer (Overspeed > 3.0 km/h, normal digital 5V, no PWM) -> D10
 buzBlk = mdlName + "/Buzzer_D10";
-add_block(blkDigitalOut, buzBlk, "Position", [565, 290, 695, 330]);
+add_block(blkDigitalOut, buzBlk, "Position", [565, 295, 695, 335]);
 configureDigitalOutBlock(buzBlk, "10");
 
 % ---------- Add Enabled Subsystem for Serial Transmit (Port 0) ----------
@@ -195,7 +198,9 @@ add_line(mdlName, in1Name + "/1",  "RadarController/1", "autorouting", "on");
 add_line(mdlName, in2Name + "/1",  "RadarController/2", "autorouting", "on");
 add_line(mdlName, "MODE_TEST/1",   "RadarController/3", "autorouting", "on");
 
-add_line(mdlName, "RadarController/1", "TermVmes/1",          "autorouting", "on");
+add_line(mdlName, "RadarController/1", "LCD_I2C_16x2/1",      "autorouting", "on");
+add_line(mdlName, "RadarController/3", "LCD_I2C_16x2/2",      "autorouting", "on");
+add_line(mdlName, "RadarController/5", "LCD_I2C_16x2/3",      "autorouting", "on");
 add_line(mdlName, "RadarController/2", "LED_Verte_D8/1",      "autorouting", "on");
 add_line(mdlName, "RadarController/3", "LED_Rouge_D9/1",      "autorouting", "on");
 add_line(mdlName, "RadarController/3", "LED_Uno_D13/1",       "autorouting", "on");

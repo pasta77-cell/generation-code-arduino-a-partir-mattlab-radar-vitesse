@@ -4,23 +4,23 @@ function [vmes, vert, rouge, buzzer, envoi, packet] = radar_controller(d1, d2, m
 %
 % Inputs:
 %   d1        : Distance from HC-SR04 #1 (entry sensor) in meters (double)
-%   d2        : Distance from HC-SR04 #2 (exit sensor, 0.5 m apart) in meters (double)
+%   d2        : Distance from HC-SR04 #2 (exit sensor, 0.30 m apart) in meters (double)
 %   mode_test : boolean/uint8 - false = real ultrasonic sensors,
 %                               true  = sensorless bench test (alternates 1.50 & 3.60 km/h)
 %
 % Outputs:
 %   vmes   : Last measured speed in km/h (double)
-%   vert   : Green LED command (uint8: 1 = ON when normal <= 2.0 km/h, 0 = OFF)
-%   rouge  : Red LED command   (uint8: 1 = ON when overspeed > 2.0 km/h, 0 = OFF)
-%   buzzer : Active buzzer cmd (uint8: 1 = ON when overspeed > 2.0 km/h, 0 = OFF)
+%   vert   : Green LED command (uint8: 1 = ON when normal <= 3.0 km/h, 0 = OFF)
+%   rouge  : Red LED command   (uint8: 1 = ON when overspeed > 3.0 km/h, 0 = OFF)
+%   buzzer : Active buzzer cmd (uint8: 1 = ON when overspeed > 3.0 km/h, 0 = OFF)
 %   envoi  : Serial trigger    (boolean: true for 1 step when a car is measured)
 %   packet : 1x4 uint8 frame   [170, hi_byte, lo_byte, exces]
 %            where speed_x100 = uint16(hi_byte)*256 + uint16(lo_byte) -> km/h = speed_x100 / 100
 
 % ---------- Parameters ----------
 TS        = 0.05;   % Fixed sample time (s) = 20 Hz
-D         = 0.50;   % Distance between the 2 HC-SR04 sensors (m) = 50 cm
-LIMITE    = 2.0;    % Speed limit (km/h)
+D         = 0.30;   % Distance between the 2 HC-SR04 sensors (m) = 30 cm
+LIMITE    = 3.0;    % Speed limit (km/h)
 SEUIL     = 0.20;   % Object detected if distance < 0.20 m (20 cm)
 D_MIN     = 0.02;   % Readings <= 0.02 m (2 cm) are invalid/noise
 T_LED     = 3.0;    % LED and buzzer hold duration (s)
@@ -49,10 +49,10 @@ if logical(mode_test)
     if n_test >= uint32(80)     % 80 * 0.05 s = 4.0 s
         n_test = uint32(0);
         if ~test_toggle
-            vit   = 1.50;       % Normal speed (<= 2.0 km/h -> Green LED)
+            vit   = 1.50;       % Normal speed (<= 3.0 km/h -> Green LED)
             exces = false;
         else
-            vit   = 3.60;       % Overspeed (> 2.0 km/h -> Red LED + Buzzer + D13)
+            vit   = 3.60;       % Overspeed (> 3.0 km/h -> Red LED + Buzzer + D13)
             exces = true;
         end
         test_toggle = ~test_toggle;

@@ -5,10 +5,11 @@
 Project folder : /home/dev77/Documents/MATLAB/RadarVitesse/
 Simulink model : radar_vitesse_arduino.slx
 Board          : Arduino Uno R3 (USB port: /dev/ttyACM0, 9600 baud)
-Sensor spacing : D = 0.50 m (50 cm)
-Speed limit    : 2.0 km/h
-  - Normal speed (<= 2.0 km/h) : GREEN LED ON (3 s), RED LED OFF, BUZZER OFF
-  - Overspeed    (>  2.0 km/h) : RED LED ON (3 s) + BUZZER ON (3 s), GREEN LED OFF
+Sensor spacing : D = 0.30 m (30 cm)
+Speed limit    : 3.0 km/h
+  - Normal speed (<= 3.0 km/h) : GREEN LED ON (3 s), RED LED OFF, BUZZER OFF
+  - Overspeed    (>  3.0 km/h) : RED LED ON (3 s) + BUZZER ON (3 s), GREEN LED OFF
+  - I2C 16x2 LCD               : Shows speed (km/h) & NORMAL/EXCES each pass
 
 ------------------------------------------------------------------------
 1. BILL OF MATERIALS (COMPONENTS NEEDED)
@@ -19,6 +20,7 @@ Speed limit    : 2.0 km/h
   - 1x Red LED (5 mm)
   - 2x 220 Ohm resistors (or 330 Ohm) for the two LEDs
   - 1x Active 5V Buzzer (normal buzzer, beeps when given 5V - no PWM)
+  - 1x 16x2 LCD with I2C backpack (PCF8574: VCC, GND, SDA, SCL; auto 0x27/0x3F)
   - 1x Breadboard + male-to-male / male-to-female jumper wires
 
 ------------------------------------------------------------------------
@@ -31,10 +33,15 @@ Speed limit    : 2.0 km/h
                            TRIG                  D2
                            ECHO                  D3
 
-  HC-SR04 #2 (Exit, 50cm)  VCC                   5V (via breadboard + rail)
+  HC-SR04 #2 (Exit, 30cm)  VCC                   5V (via breadboard + rail)
                            GND                   GND (via breadboard - rail)
                            TRIG                  D4
                            ECHO                  D5
+
+  I2C 16x2 LCD Display     VCC                   5V (via breadboard + rail)
+                           GND                   GND (via breadboard - rail)
+                           SDA                   A4 (or dedicated SDA pin)
+                           SCL                   A5 (or dedicated SCL pin)
 
   Green LED (Normal)       Anode (+ long leg)    D8  (through 220 Ohm resistor)
                            Cathode (- flat/short) GND
@@ -68,23 +75,29 @@ Speed limit    : 2.0 km/h
                      |                        D9 |---[220 Ohm]---(+) RED LED   (-)--- GND
                      |                       D10 |---------------(+) BUZZER    (-)--- GND
                      |                       D13 |--- (Built-in orange LED "L")
+                     |                        A4 |<---> I2C LCD SDA
+                     |                        A5 |----> I2C LCD SCL
                      |                           |
                      |    5V                GND  |
                      +----+------------------+---+
                           |                  |
                           v                  v
               Breadboard (+ 5V rail)    Breadboard (- GND rail)
-                |         |               |      |      |      |      |
-                v         v               v      v      v      v      v
-             HC-SR04#1 HC-SR04#2      HC-SR04#1 #2   GREEN   RED   BUZZER
-               (VCC)     (VCC)          (GND)  (GND)  (-)    (-)    (-)
+               |      |      |           |    |    |     |     |      |
+               v      v      v           v    v    v     v     v      v
+             SR04#1 SR04#2  LCD        SR04#1 #2  LCD  GREEN  RED  BUZZER
+             (VCC)  (VCC)  (VCC)       (GND) (GND)(GND) (-)   (-)   (-)
+
+  Tip for I2C LCD: If the backlight turns on but no text appears (or only
+  solid boxes show), slowly turn the small blue contrast screw on the back
+  of the I2C module until "RADAR VITESSE" appears clearly.
 
 ------------------------------------------------------------------------
-4. PHYSICAL SENSOR PLACEMENT (50 cm TRACK)
+4. PHYSICAL SENSOR PLACEMENT (30 cm TRACK)
 ------------------------------------------------------------------------
   Toy car travels LEFT ---> RIGHT:
 
-       [HC-SR04 #1] <---------- 50 cm (0.50 m) ----------> [HC-SR04 #2]
+       [HC-SR04 #1] <---------- 30 cm (0.30 m) ----------> [HC-SR04 #2]
         (D2 / D3)                                           (D4 / D5)
            |                                                   |
            |  Detection zone: 2 cm to 20 cm in front           |
@@ -98,10 +111,10 @@ Speed limit    : 2.0 km/h
   - Keep the track surface flat and clear of walls within 20 cm in front of the
     sensors, so the sensors only detect the car when it passes by (< 20 cm).
   - Measure center-to-center distance between HC-SR04 #1 and HC-SR04 #2 as
-    accurately as possible to 50.0 cm (0.50 m).
-  - Remember: at 0.50 m spacing, crossing in LESS than 0.90 seconds is > 2.0 km/h
-    (RED LED + BUZZER), and crossing in MORE than 0.90 seconds is <= 2.0 km/h
-    (GREEN LED).
+    accurately as possible to 30.0 cm (0.30 m).
+  - Remember: at 0.30 m spacing, crossing in LESS than 0.36 seconds (<= 0.35 s)
+    is > 3.0 km/h (RED LED + BUZZER), and crossing in MORE than 0.36 seconds
+    (>= 0.40 s) is <= 3.0 km/h (GREEN LED).
 
 ------------------------------------------------------------------------
 5. HOW TO USE AFTER WIRING

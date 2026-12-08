@@ -3,9 +3,11 @@
 ========================================================================
 
 Files in this folder:
-  - radar_vitesse_arduino.slx    : REAL model (2x HC-SR04 + LEDs + Buzzer)
+  - radar_vitesse_arduino.slx    : REAL model (2x HC-SR04 + I2C LCD + LEDs + Buzzer)
   - radar_vitesse_bench_test.slx : TEST model (works without sensors/LEDs)
-  - radar_controller.m           : Speed radar logic (0.5 m, limit 2.0 km/h)
+  - radar_controller.m           : Speed radar logic (0.30 m, limit 3.0 km/h)
+  - I2C_LCD_Display.m            : Simulink I2C 16x2 LCD System block
+  - MW_I2C_LCD.h / .cpp          : Self-contained PCF8574 I2C LCD C++ driver
   - build_radar_arduino_model.m  : Rebuilds models if Windows has older MATLAB
   - radar_logger.m               : Reads Arduino USB Serial & saves database
   - test_radar_logic.m           : Offline unit tests in MATLAB
@@ -24,10 +26,11 @@ STEP 2 - WIRE THE ARDUINO UNO (FOR THE REAL MODEL)
 ------------------------------------------------------------------------
   Open `WIRING_GUIDE.txt` and connect:
     - HC-SR04 #1 (Entry)       : VCC->5V, GND->GND, TRIG->D2, ECHO->D3
-    - HC-SR04 #2 (Exit, 50 cm) : VCC->5V, GND->GND, TRIG->D4, ECHO->D5
-    - Green LED (+ 220 Ohm)    : (+) -> D8, (-) -> GND   (Normal <= 2 km/h)
-    - Red LED   (+ 220 Ohm)    : (+) -> D9, (-) -> GND   (Overspeed > 2 km/h)
-    - Active Buzzer (normal)   : (+) -> D10, (-) -> GND  (Overspeed > 2 km/h)
+    - HC-SR04 #2 (Exit, 30 cm) : VCC->5V, GND->GND, TRIG->D4, ECHO->D5
+    - I2C 16x2 LCD             : VCC->5V, GND->GND, SDA->A4, SCL->A5
+    - Green LED (+ 220 Ohm)    : (+) -> D8, (-) -> GND   (Normal <= 3.0 km/h)
+    - Red LED   (+ 220 Ohm)    : (+) -> D9, (-) -> GND   (Overspeed > 3.0 km/h)
+    - Active Buzzer (normal)   : (+) -> D10, (-) -> GND  (Overspeed > 3.0 km/h)
     - Leave D0 and D1 UNCONNECTED (used by USB Serial to MATLAB).
 
 ------------------------------------------------------------------------
@@ -82,9 +85,9 @@ STEP 6 - RUN THE DATABASE LOGGER IN MATLAB
        radar_logger
      (It auto-detects your Windows COM port! If you have multiple COM ports
       and want to pick a specific one, e.g. COM4, run:  radar_logger("COM4") )
-  3. Pass the toy car between HC-SR04 #1 and HC-SR04 #2 (50 cm apart):
-       - Speed <= 2.0 km/h : GREEN LED ON (3 s), logged as NORMAL
-       - Speed >  2.0 km/h : RED LED + BUZZER ON (3 s), logged as EXCES
+  3. Pass the toy car between HC-SR04 #1 and HC-SR04 #2 (30 cm apart):
+       - Speed <= 3.0 km/h : GREEN LED ON (3 s), LCD shows NORMAL, logged as NORMAL
+       - Speed >  3.0 km/h : RED LED + BUZZER ON (3 s), LCD shows EXCES, logged as EXCES
   4. Inspect the database anytime:
        - Live table in Workspace : double-click `radar_db`
        - Files in left panel     : `radar_database.csv` and `radar_database.mat`
